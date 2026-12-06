@@ -44,12 +44,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
 .yr td.pVi{outline:2px dashed #1e88e5;outline-offset:-2px}
 .yr td.pR.pVi{outline:2px solid #e53935;box-shadow:inset 0 0 0 4px #1e88e5}
 </style></head><body>
-<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 103 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
+<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 104 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
 <div id="bingo" class="bingo hide"></div>
 <div id="alerta" class="alerta hide"></div>
 <div id="av-ctc" class="alerta hide"></div>
 <div id="bk-ban" class="alerta hide" style="border-left-color:#1e88e5"></div>
-<nav id="nav"><button data-t="nuevo" class="on">Nuevo</button><button data-t="gen" class="redtab">Pronósticos</button><button data-t="cand">Candidatos</button><button data-t="hist">Historial</button><button data-t="consulta">Consulta</button><button data-t="ang">Anguila</button><button data-t="dias">Días de semana</button><button data-t="anio">Año (Día/Noche)</button><button data-t="anc">Año consecutivo</button><button data-t="ens">Ensemble</button><button data-t="cmp">Vs azar</button><button data-t="patron">Patrón</button><button data-t="copia">Copia</button></nav>
+<nav id="nav"><button data-t="nuevo" class="on">Nuevo</button><button data-t="gen" class="redtab">Pronósticos</button><button data-t="ntop">Nuevo top</button><button data-t="cand">Candidatos</button><button data-t="hist">Historial</button><button data-t="consulta">Consulta</button><button data-t="ang">Anguila</button><button data-t="dias">Días de semana</button><button data-t="anio">Año (Día/Noche)</button><button data-t="anc">Año consecutivo</button><button data-t="ens">Ensemble</button><button data-t="cmp">Vs azar</button><button data-t="patron">Patrón</button><button data-t="copia">Copia</button></nav>
 <main>
 <div class="warn">Herramienta de entretenimiento. Las "coincidencias" no son probabilidades de ganar. Juega solo lo que estés dispuesto a perder.</div>
 
@@ -192,6 +192,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
   <button class="btn" id="cm-go" type="button">Comparar con el azar</button><div id="cm-out"></div></div>
 </section>
 
+<section id="t-ntop" class="hide">
+ <div class="card"><b>Nuevo top</b><div id="nt-out"></div></div>
+</section>
 <section id="t-copia" class="hide">
  <div class="card"><b>Candidatos prioritarios</b><p class="meth">Pasan de primeros en el Top (en rojo, con ★). <b>Patrones:</b> hasta 3 números de Año consecutivo; van primero los que también salen en Año (Día/Noche). <b>Repetidos:</b> los de los últimos 3 sorteos que ya están en el Top o en alguna regla, y el número que dan a la vez «Números que rodean» y «Consecuente» (máx. 4).</p>
   <button class="btn s" id="pat-b" style="padding:6px 14px;font-size:14px"></button> <button class="btn s" id="prio-b" style="padding:6px 14px;font-size:14px"></button></div>
@@ -205,7 +208,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
   <div class="meth" id="bk-st"></div><div id="bk-list"></div>
   <button class="btn" id="bk-out">Guardar copia ahora (.json + .csv)</button><button class="btn s" id="bk-now">Hacer copia interna ahora</button><div class="msg" id="bk-msg"></div></div>
 </section>
-<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 103</div>
+<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 104</div>
 </main>
 <script>
 function showErr(e,w){try{const m=(w?w+': ':'')+(e&&e.message?e.message:String(e));let b=document.getElementById('errbar');
@@ -1684,7 +1687,7 @@ function csvText(){
   return t;}
 function addRows(list){for(const r of list){EXTRA=EXTRA.filter(e=>slotKey(e)!==slotKey(r));EXTRA.push(r);DEL=DEL.filter(k=>k!==slotKey(r));}const a=store('fpa_extra',EXTRA),b=store('fpa_del',DEL);try{bkSchedule();}catch(e){}return a&&b;}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  for(const t of ['nuevo','gen','cand','hist','consulta','dias','anio','anc','ens','cmp','patron','copia','ang'])$('t-'+t).classList.toggle('hide',t!==b.dataset.t);});
+  for(const t of ['nuevo','gen','ntop','cand','hist','consulta','dias','anio','anc','ens','cmp','patron','copia','ang'])$('t-'+t).classList.toggle('hide',t!==b.dataset.t);});
 function flLine(t,nx){t=String(t).toUpperCase().replace(/[*_~]/g,' ');let d=nx.date,s=null;
   const p=t.match(/\[(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?,?\s*(\d{1,2}):(\d{2})\s*([AP])\.?\s*M\.?\]/);
   if(p){const y=p[3]?(p[3].length===2?'20'+p[3]:p[3]):nx.date.slice(0,4);d=y+'-'+p[2].padStart(2,'0')+'-'+p[1].padStart(2,'0');s=((+p[4]%12)+(p[6]==='P'?12:0))<17?'MID':'EVE';t=t.replace(p[0],' ');}
@@ -2184,7 +2187,61 @@ async function cmpRun(){
 $('cm-go').onclick=cmpRun;
 
 // ---- Aviso de versión nueva: compara la compilación publicada con la que está abierta ----
-const APP_BUILD=103;var UPD_SHOWN=false;
+/*NTOP*/
+// ---- Nuevo top (compilación 104): una sola regla fija, escrita antes de ver resultados ----
+// Los 10 traseros que más han salido en los últimos 300 sorteos (empate: el número menor).
+const NT_WIN=300,NT_N=10,NT_START=100;
+var NTOP=load('fpa_ntop',{}),NT_CACHE={n:-1,v:null};
+function ntBuild(rows){
+  const c=new Map();for(const r of rows.slice(-NT_WIN)){const t=r.p3.slice(1);c.set(t,(c.get(t)||0)+1);}
+  return [...c].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,NT_N).map(x=>x[0]);
+}
+function ntFreeze(R){
+  const l=R[R.length-1];if(!l)return null;const n=nextSlot(l.d,l.s),key=n.date+'|'+n.session;
+  if(!NTOP[key]){NTOP[key]={l:ntBuild(R),t:new Date().toISOString()};store('fpa_ntop',NTOP);}
+  return{n,key,l:NTOP[key].l};
+}
+function ntStats(R){
+  if(NT_CACHE.n===R.length&&NT_CACHE.v)return NT_CACHE.v;
+  const idx=new Map();R.forEach((r,i)=>idx.set(slotKey(r),i));
+  // validación hacia adelante: en cada sorteo, el top se arma solo con lo anterior
+  let rn=0,rh=0;
+  for(let i=NT_START;i<R.length;i++){rn++;if(ntBuild(R.slice(0,i)).includes(R[i].p3.slice(1)))rh++;}
+  // en vivo: listas congeladas antes del sorteo
+  let ln=0,lh=0;const rec=[];
+  for(const k of Object.keys(NTOP)){const i=idx.get(k);if(i===undefined)continue;const t=R[i].p3.slice(1),hit=NTOP[k].l.includes(t);ln++;if(hit)lh++;}
+  // comparación con el TOP actual en los mismos sorteos
+  let cn=0,ca=0,cb=0;
+  for(const k of Object.keys(FROZEN||{})){const i=idx.get(k),z=FROZEN[k];if(i===undefined||i<NT_START||!z||!z.l)continue;
+    const t=R[i].p3.slice(1),A=z.l.slice(0,10).map(x=>x.n),B=ntBuild(R.slice(0,i));cn++;const a=A.includes(t),b=B.includes(t);if(a)ca++;if(b)cb++;
+    rec.push({k,t,a,b});}
+  rec.sort((x,y)=>x.k<y.k?1:-1);
+  NT_CACHE={n:R.length,v:{rn,rh,ln,lh,cn,ca,cb,rec:rec.slice(0,10)}};return NT_CACHE.v;
+}
+function ntLine(h,n){
+  if(!n)return 'Todavía sin sorteos para medir.';
+  const e=n*0.1,sd=Math.sqrt(n*0.09),p=binomSf(h,n,0.1);
+  return '<b>'+h+' de '+n+'</b> ('+(h/n*100).toFixed(1)+' %). Por azar se esperan '+e.toFixed(1)+' ± '+(2*sd).toFixed(1)+'. '+(Math.abs(h-e)<=2*sd?'Está dentro del azar.':(h>e?'Por encima del azar (con muchas pruebas puede ser casualidad).':'Por debajo del azar.'))+' (p='+p.toFixed(2)+')';
+}
+function ntRender(){try{
+  const R=allRows(),f=ntFreeze(R),o=$('nt-out');if(!o||!f)return;
+  const s=ntStats(R),chips=f.l.map(x=>'<span class="chip r">'+x+'</span>').join('');
+  const rows=s.rec.map(x=>'<tr><td>'+x.k.slice(5).replace('|',' ')+'</td><td><b>'+x.t+'</b></td><td>'+(x.a?'✅':'·')+'</td><td>'+(x.b?'✅':'·')+'</td></tr>').join('');
+  o.innerHTML=
+   '<div class="msg">Para el sorteo: <b>'+f.n.date+' ('+DIAS[weekdayOf(f.n.date)]+') · '+sesName(f.n.session)+'</b></div>'+
+   '<div class="pg r">NUEVO TOP · 10 números</div><div class="chips">'+chips+'</div>'+
+   '<div class="meth">Regla única y fija: los '+NT_N+' traseros que más han salido en los últimos '+NT_WIN+' sorteos; si hay empate, va el número menor. No cambia con rachas ni con los aciertos.</div>'+
+   '<div class="msg"><b>En vivo</b> (lista guardada antes del sorteo): '+ntLine(s.lh,s.ln)+'</div>'+
+   '<div class="msg"><b>Con el historial</b> (en cada sorteo, solo con los datos anteriores; desde el sorteo '+NT_START+'): '+ntLine(s.rh,s.rn)+'</div>'+
+   '<div class="msg"><b>Frente al TOP actual</b> (mismos '+s.cn+' sorteos): TOP actual <b>'+s.ca+'</b> · Nuevo top <b>'+s.cb+'</b> aciertos. Por azar, cada uno ≈ '+(s.cn*0.1).toFixed(1)+'.</div>'+
+   (rows?'<table><tr><th>Sorteo</th><th>Salió</th><th>Actual</th><th>Nuevo</th></tr>'+rows+'</table>':'')+
+   '<div class="msg meth">Cualquier lista de 10 números acierta el 10 % por azar. Este top es una forma ordenada y medible de elegirlos, no un pronóstico con ventaja.</div>';
+}catch(e){}}
+(function(){const _r=render;render=function(){_r.apply(this,arguments);try{ntRender();}catch(e){}};})();
+document.querySelector('#nav button[data-t="ntop"]').addEventListener('click',ntRender);
+ntRender();
+
+const APP_BUILD=104;var UPD_SHOWN=false;
 function chkUpd(){try{if(UPD_SHOWN||!navigator.onLine)return;
   fetch('index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/v1\.0 · compilación (\d+)/.exec(t);if(!m||+m[1]<=APP_BUILD||UPD_SHOWN)return;UPD_SHOWN=true;
     const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#5b36b3;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.35)';
