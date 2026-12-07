@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
 .yr td.pVi{outline:2px dashed #1e88e5;outline-offset:-2px}
 .yr td.pR.pVi{outline:2px solid #e53935;box-shadow:inset 0 0 0 4px #1e88e5}
 </style></head><body>
-<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 106 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
+<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 107 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
 <div id="bingo" class="bingo hide"></div>
 <div id="alerta" class="alerta hide"></div>
 <div id="av-ctc" class="alerta hide"></div>
@@ -209,7 +209,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
   <div class="meth" id="bk-st"></div><div id="bk-list"></div>
   <button class="btn" id="bk-out">Guardar copia ahora (.json + .csv)</button><button class="btn s" id="bk-now">Hacer copia interna ahora</button><div class="msg" id="bk-msg"></div></div>
 </section>
-<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 106</div>
+<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 107</div>
 </main>
 <script>
 function showErr(e,w){try{const m=(w?w+': ':'')+(e&&e.message?e.message:String(e));let b=document.getElementById('errbar');
@@ -2276,12 +2276,17 @@ async function ntShareTxt(){const m=$('nt-msg');try{
 }catch(e){if(e&&e.name==='AbortError')return;m.className='msg bad';m.textContent='No se pudo compartir.';}}
 function ntRender(){try{
   const R=allRows(),f=ntFreeze(R),o=$('nt-out');if(!o||!f)return;
+  const L=R[R.length-1],pv=ntBuild(R.slice(0,-1)),pg=ntDigits(R.slice(0,-1)),ent=f.l.filter(x=>!pv.includes(x)),sal=pv.filter(x=>!f.l.includes(x));
+  const dch=[['decena',pg.d,f.g.d],['terminal',pg.t,f.g.t],['centena',pg.c,f.g.c]].filter(x=>x[1]!==x[2]).map(x=>x[0]+' '+x[1]+' → '+x[2]);
+  const upd='<div class="msg meth">Calculado con <b>'+R.length+' sorteos</b>, el último: <b>'+L.d+' '+sesName(L.s)+' '+L.p3+'</b>. Frente al sorteo anterior: '+
+    (ent.length?'<b>entró '+ent.join(', ')+' · salió '+sal.join(', ')+'</b>':'los 10 números <b>no cambiaron</b>')+'; dígitos: '+(dch.length?'<b>'+dch.join(' · ')+'</b>':'<b>sin cambios</b>')+
+    '. Es normal que cambie poco: la lista mira los últimos '+NT_WIN+' sorteos y un sorteo nuevo rara vez la mueve.</div>';
   const s=ntStats(R),g=f.g,chips=f.l.map(x=>'<span class="chip r">'+x+'</span>').join('');
   const dg=[['D','Decena',g.d,g.pd],['T','Terminal',g.t,g.pt],['C','Centena',g.c,g.pc]].map(x=>'<span class="chip '+(g.s===x[0]?'r':'a')+'">'+x[2]+'<i>'+x[1]+(g.s===x[0]?' ★':'')+'</i></span>').join('');
   const rows=s.rec.map(x=>'<tr><td>'+x.k.slice(5).replace('|',' ')+'</td><td><b>'+x.t+'</b></td><td>'+(x.a?'✅':'·')+'</td><td>'+(x.b?'✅':'·')+'</td></tr>').join('');
   o.innerHTML=
    '<div class="msg">Para el sorteo: <b>'+f.n.date+' ('+DIAS[weekdayOf(f.n.date)]+') · '+sesName(f.n.session)+'</b></div>'+
-   '<div class="pg r">NUEVO TOP · 10 números</div><div class="chips">'+chips+'</div>'+
+   '<div class="pg r">NUEVO TOP · 10 números</div><div class="chips">'+chips+'</div>'+upd+
    '<div class="pg r">DÍGITOS FUERTES · ★ = el más fuerte</div><div class="chips">'+dg+'</div>'+
    '<div class="meth">Regla única y fija: los '+NT_N+' traseros, y la decena, el terminal y la centena, que más han salido en los últimos '+NT_WIN+' sorteos (empate: el menor). Decena y terminal son las dos últimas cifras; la centena es la primera cifra del Pick 3. El ★ va al dígito con más apariciones. No cambia con rachas ni con los aciertos.</div>'+
    '<div class="msg"><b>En vivo</b> (lista guardada antes del sorteo): '+ntLine(s.lh,s.ln)+'</div>'+
@@ -2296,7 +2301,7 @@ document.querySelector('#nav button[data-t="ntop"]').addEventListener('click',nt
 $('nt-img').onclick=ntShareImg;$('nt-txt').onclick=ntShareTxt;
 ntRender();
 
-const APP_BUILD=106;var UPD_SHOWN=false;
+const APP_BUILD=107;var UPD_SHOWN=false;
 function chkUpd(){try{if(UPD_SHOWN||!navigator.onLine)return;
   fetch('index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/v1\.0 · compilación (\d+)/.exec(t);if(!m||+m[1]<=APP_BUILD||UPD_SHOWN)return;UPD_SHOWN=true;
     const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#5b36b3;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.35)';
