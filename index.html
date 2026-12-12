@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
 .yr td.pVi{outline:2px dashed #1e88e5;outline-offset:-2px}
 .yr td.pR.pVi{outline:2px solid #e53935;box-shadow:inset 0 0 0 4px #1e88e5}
 </style></head><body>
-<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 107 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
+<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 108 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
 <div id="bingo" class="bingo hide"></div>
 <div id="alerta" class="alerta hide"></div>
 <div id="av-ctc" class="alerta hide"></div>
@@ -209,7 +209,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
   <div class="meth" id="bk-st"></div><div id="bk-list"></div>
   <button class="btn" id="bk-out">Guardar copia ahora (.json + .csv)</button><button class="btn s" id="bk-now">Hacer copia interna ahora</button><div class="msg" id="bk-msg"></div></div>
 </section>
-<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 107</div>
+<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 108</div>
 </main>
 <script>
 function showErr(e,w){try{const m=(w?w+': ':'')+(e&&e.message?e.message:String(e));let b=document.getElementById('errbar');
@@ -2227,12 +2227,20 @@ function ntStats(R){
   let ln=0,lh=0;
   for(const k of Object.keys(NTOP)){const i=idx.get(k);if(i===undefined)continue;const t=R[i].p3.slice(1);ln++;if(NTOP[k].l.includes(t))lh++;}
   // comparación con el TOP actual en los mismos sorteos
-  let cn=0,ca=0,cb=0;const rec=[];
+  let cn=0,ca=0,cb=0;const rec=[],c2={n:0,a:0,b:0,f:0,ea:0,eb:0,ef:0};
   for(const k of Object.keys(FROZEN||{})){const i=idx.get(k),z=FROZEN[k];if(i===undefined||i<NT_START||!z||!z.l)continue;
     const t=R[i].p3.slice(1),A=z.l.slice(0,10).map(x=>x.n),B=ntBuild(R.slice(0,i));cn++;const a=A.includes(t),b=B.includes(t);if(a)ca++;if(b)cb++;
-    rec.push({k,t,a,b});}
+    // comparación con decena y terminal (como "Compartir jugada completa del Top"): los números + los 10 de la decena + los 10 del terminal
+    const dt=(d,tt)=>{const s=[];d=+d;tt=+tt;for(let q=0;q<10;q++){s.push(String(d*10+q).padStart(2,'0'));s.push(String(q*10+tt).padStart(2,'0'));}return s;};
+    let a2=null,b2=null,f2=null;
+    if(z.d!==undefined&&z.t2!==undefined&&z.d!==''&&z.t2!==''){
+      const g=ntDigits(R.slice(0,i)),DA=dt(z.d,z.t2),DB=dt(g.d,g.t);
+      const SA=new Set(A.concat(DA)),SB=new Set(B.concat(DB)),SF=new Set(z.l.map(x=>x.n).concat((z.x||[]).map(x=>x.n),DA));
+      a2=SA.has(t);b2=SB.has(t);f2=SF.has(t);
+      c2.n++;c2.a+=a2?1:0;c2.b+=b2?1:0;c2.f+=f2?1:0;c2.ea+=SA.size/100;c2.eb+=SB.size/100;c2.ef+=SF.size/100;}
+    rec.push({k,t,a,b,a2,b2});}
   rec.sort((x,y)=>x.k<y.k?1:-1);
-  NT_CACHE={n:R.length,v:{rn,rh,dh,sh,ln,lh,cn,ca,cb,rec:rec.slice(0,10)}};return NT_CACHE.v;
+  NT_CACHE={n:R.length,v:{rn,rh,dh,sh,ln,lh,cn,ca,cb,c2,rec:rec.slice(0,10)}};return NT_CACHE.v;
 }
 function ntLine(h,n){
   if(!n)return 'Todavía sin sorteos para medir.';
@@ -2283,7 +2291,7 @@ function ntRender(){try{
     '. Es normal que cambie poco: la lista mira los últimos '+NT_WIN+' sorteos y un sorteo nuevo rara vez la mueve.</div>';
   const s=ntStats(R),g=f.g,chips=f.l.map(x=>'<span class="chip r">'+x+'</span>').join('');
   const dg=[['D','Decena',g.d,g.pd],['T','Terminal',g.t,g.pt],['C','Centena',g.c,g.pc]].map(x=>'<span class="chip '+(g.s===x[0]?'r':'a')+'">'+x[2]+'<i>'+x[1]+(g.s===x[0]?' ★':'')+'</i></span>').join('');
-  const rows=s.rec.map(x=>'<tr><td>'+x.k.slice(5).replace('|',' ')+'</td><td><b>'+x.t+'</b></td><td>'+(x.a?'✅':'·')+'</td><td>'+(x.b?'✅':'·')+'</td></tr>').join('');
+  const rows=s.rec.map(x=>'<tr><td>'+x.k.slice(5).replace('|',' ')+'</td><td><b>'+x.t+'</b></td><td>'+(x.a?'✅':'·')+'</td><td>'+(x.b?'✅':'·')+'</td><td>'+(x.a2===null?'–':x.a2?'✅':'·')+'</td><td>'+(x.b2===null?'–':x.b2?'✅':'·')+'</td></tr>').join('');
   o.innerHTML=
    '<div class="msg">Para el sorteo: <b>'+f.n.date+' ('+DIAS[weekdayOf(f.n.date)]+') · '+sesName(f.n.session)+'</b></div>'+
    '<div class="pg r">NUEVO TOP · 10 números</div><div class="chips">'+chips+'</div>'+upd+
@@ -2293,7 +2301,10 @@ function ntRender(){try{
    '<div class="msg"><b>Con el historial</b> (en cada sorteo, solo con los datos anteriores; desde el sorteo '+NT_START+'): '+ntLine(s.rh,s.rn)+'</div>'+
    '<div class="msg"><b>Dígitos con el historial</b> (azar ≈ '+(s.rn*0.1).toFixed(0)+' de '+s.rn+'): decena <b>'+s.dh.D+'</b> · terminal <b>'+s.dh.T+'</b> · centena <b>'+s.dh.C+'</b> · el ★ <b>'+s.sh+'</b>.</div>'+
    '<div class="msg"><b>Frente al TOP actual</b> (mismos '+s.cn+' sorteos): TOP actual <b>'+s.ca+'</b> · Nuevo top <b>'+s.cb+'</b> aciertos. Por azar, cada uno ≈ '+(s.cn*0.1).toFixed(1)+'.</div>'+
-   (rows?'<table><tr><th>Sorteo</th><th>Salió</th><th>Actual</th><th>Nuevo</th></tr>'+rows+'</table>':'')+
+   (s.c2&&s.c2.n?'<div class="msg"><b>Con decena y terminal</b> (mismos '+s.c2.n+' sorteos; cada lista suma los 10 de su decena fuerte y los 10 de su terminal fuerte). Aciertos (entre paréntesis, lo esperado por azar según cuántos números cubre):<br>'+
+     '· Top de 10 + decena + terminal → TOP actual <b>'+s.c2.a+'</b> ('+s.c2.ea.toFixed(1)+') · Nuevo top <b>'+s.c2.b+'</b> ('+s.c2.eb.toFixed(1)+')<br>'+
+     '· Jugada completa como se comparte (Top + corridos + decena + terminal) → TOP actual <b>'+s.c2.f+'</b> ('+s.c2.ef.toFixed(1)+')</div>':'')+
+   (rows?'<table><tr><th>Sorteo</th><th>Salió</th><th>Actual</th><th>Nuevo</th><th>Act.+D/T</th><th>Nuevo+D/T</th></tr>'+rows+'</table>':'')+
    '<div class="msg meth">Cualquier lista de 10 números acierta el 10 % por azar, y cada dígito sale el 10 %. Este top es una forma ordenada y medible de elegir, no un pronóstico con ventaja.</div>';
 }catch(e){}}
 (function(){const _r=render;render=function(){_r.apply(this,arguments);try{ntRender();}catch(e){}};})();
