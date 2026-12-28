@@ -49,7 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
 <div id="alerta" class="alerta hide"></div>
 <div id="av-ctc" class="alerta hide"></div>
 <div id="bk-ban" class="alerta hide" style="border-left-color:#1e88e5"></div>
-<nav id="nav"><button data-t="nuevo" class="on">Nuevo</button><button data-t="gen" class="redtab">Pronósticos</button><button data-t="ntop">Nuevo top</button><button data-t="cand">Candidatos</button><button data-t="hist">Historial</button><button data-t="consulta">Consulta</button><button data-t="ang">Anguila</button><button data-t="dias">Días de semana</button><button data-t="anio">Año (Día/Noche)</button><button data-t="anc">Año consecutivo</button><button data-t="ens">Ensemble</button><button data-t="cmp">Vs azar</button><button data-t="patron">Patrón</button><button data-t="copia">Copia</button></nav>
+<nav id="nav"><button data-t="nuevo" class="on">Nuevo</button><button data-t="gen" class="redtab">Pronósticos</button><button data-t="ntop">Nuevo top</button><button data-t="tdia">Día a día</button><button data-t="tnoc">Noche a noche</button><button data-t="tcmp">Comparar aciertos</button><button data-t="cand">Candidatos</button><button data-t="hist">Historial</button><button data-t="consulta">Consulta</button><button data-t="ang">Anguila</button><button data-t="dias">Días de semana</button><button data-t="anio">Año (Día/Noche)</button><button data-t="anc">Año consecutivo</button><button data-t="ens">Ensemble</button><button data-t="cmp">Vs azar</button><button data-t="patron">Patrón</button><button data-t="copia">Copia</button></nav>
 <main>
 <div class="warn">Herramienta de entretenimiento. Las "coincidencias" no son probabilidades de ganar. Juega solo lo que estés dispuesto a perder.</div>
 
@@ -192,6 +192,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
   <button class="btn" id="cm-go" type="button">Comparar con el azar</button><div id="cm-out"></div></div>
 </section>
 
+<section id="t-tdia" class="hide"><div class="card"><b>Pronóstico día a día</b><div id="tdia-out"></div></div></section>
+<section id="t-tnoc" class="hide"><div class="card"><b>Pronóstico noche a noche</b><div id="tnoc-out"></div></div></section>
+<section id="t-tcmp" class="hide"><div class="card"><b>Comparar aciertos</b><div id="tcmp-out"></div></div></section>
 <section id="t-ntop" class="hide">
  <div class="card"><b>Nuevo top</b><div id="nt-out"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="nt-img">Compartir imagen</button><button class="btn" id="nt-txt">Compartir números</button></div><div class="msg" id="nt-msg"></div></div>
@@ -2339,4 +2342,50 @@ async function forzarActualizacion(){
   }catch(e){if(m){m.className='msg bad';m.textContent='No se pudo: '+e.message;}}
 }
 document.getElementById('b-force').onclick=function(){if(confirm('Se borrará solo la memoria de la app (no tus sorteos). ¿Continuar?'))forzarActualizacion();};
+</script><script>
+// Pronóstico por turno: solo sorteos del mismo turno (Día con Día, Noche con Noche)
+function turnoTop(F,date){
+  const l=F[F.length-1],base=l.p3.slice(1),wd=weekdayOf(date),q=qCalc(F);
+  const tab={},seg={},fre={};
+  for(const nm in q.w){if(!(q.w[nm]>0))continue;for(const z of q.f[nm](base,wd))tab[z]=(tab[z]||0)+q.w[nm];}
+  for(let i=1;i<F.length;i++)if(F[i-1].p3.slice(1)===base){const k=F[i].p3.slice(1);seg[k]=(seg[k]||0)+1;}
+  for(const r of F.slice(-NT_WIN)){const k=r.p3.slice(1);fre[k]=(fre[k]||0)+1;}
+  const mx=x=>Math.max(1,...Object.values(x)),a=mx(tab),b=mx(seg),c=mx(fre);
+  return [...Array(100)].map((_,i)=>{const n=p2(i);return{n,sc:2*(tab[n]||0)/a+(seg[n]||0)/b+(fre[n]||0)/c};}).sort((x,y)=>y.sc-x.sc||x.n.localeCompare(y.n)).slice(0,20);
+}
+function turnoRender(ses,id){try{
+  const F=ROWS.filter(r=>r.s===ses),o=$(id+'-out');
+  if(F.length<101){o.textContent='Faltan sorteos de este turno.';return;}
+  const l=F[F.length-1],date=nextSlot(l.d,'EVE').date,top=turnoTop(F,date);
+  const nt=ntBuild(F),g=ntDigits(F);let h=0;
+  for(let i=F.length-100;i<F.length;i++)if(ntBuild(F.slice(0,i)).includes(F[i].p3.slice(1)))h++;
+  const chips=(L,cl)=>'<div class="chips">'+L.map(n=>'<span class="chip '+cl(n)+'">'+n+'</span>').join('')+'</div>';
+  o.innerHTML='<div class="meth">Para el '+date.slice(8)+'/'+date.slice(5,7)+' '+sesName(ses)+'. Último '+sesName(ses)+': <b>'+l.p3+'</b> ('+l.d.slice(8)+'/'+l.d.slice(5,7)+')</div>'
+   +'<p><b>Top 20</b></p>'+chips(top.map(x=>x.n),n=>top.findIndex(x=>x.n===n)<5?'r':'n')
+   +'<p><b>Nuevo top</b></p>'+chips(nt,()=>'a')
+   +'<div class="meth">Decena '+g.d+' · terminal '+g.t+' · centena '+g.c+'</div>'
+   +'<div class="meth">Nuevo top en los últimos 100 sorteos de este turno: '+h+' aciertos (al azar serían unos '+nt.length+').</div>';
+}catch(e){showErr(e,'pronóstico por turno');}}
+for(const[id,s]of[['tdia','MID'],['tnoc','EVE']])document.querySelector('#nav button[data-t="'+id+'"]').addEventListener('click',()=>turnoRender(s,id));
+// Comparación de aciertos: cada sorteo se calcula solo con los sorteos anteriores a él
+const CM_INI='2026-12-27',CM_NOM=['Consecutivo','Nuevo top','Por turno','Nuevo por turno'];
+function cmCalc(i){const all=ROWS,r=all[i];try{
+  ROWS=all.slice(0,i);const F=ROWS.filter(x=>x.s===r.s),t=r.p3.slice(1);
+  const L=[genList().top.map(x=>x.n),ntBuild(ROWS),turnoTop(F,r.d).map(x=>x.n),ntBuild(F)];
+  return{p:r.p3,h:L.map(x=>x.includes(t)?1:0),z:L.map(x=>new Set(x).size)};
+}finally{ROWS=all;}}
+function cmRender(){const o=$('tcmp-out');try{
+  const C=load('fpa_cmpm',{}),H=[],S=CM_NOM.map(()=>({h:0,e:0}));let ch=false;
+  for(let i=101;i<ROWS.length;i++){const r=ROWS[i];if(r.d<CM_INI)continue;const k=slotKey(r);
+    if(!C[k]||C[k].p!==r.p3){C[k]=cmCalc(i);ch=true;}
+    const c=C[k];c.h.forEach((v,j)=>{S[j].h+=v;S[j].e+=c.z[j]/100;});H.push({r,c});}
+  if(ch)store('fpa_cmpm',C);
+  if(!H.length){o.innerHTML='<div class="meth">Todavía no hay sorteos desde el 27/12. Actualiza los sorteos y vuelve aquí.</div>';return;}
+  const tabla=(cab,filas)=>'<div style="overflow-x:auto"><table class="rg"><tr>'+cab.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+filas.map(f=>'<tr>'+f.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+  o.innerHTML='<p><b>Resumen: '+H.length+' sorteos</b></p>'
+   +tabla(['Método','Aciertos','Al azar','Rinde'],S.map((x,j)=>[CM_NOM[j],x.h,x.e.toFixed(1),x.e?(x.h/x.e).toFixed(2):'-']))
+   +'<div class="meth">«Rinde» es aciertos divididos entre lo esperado al azar según cuántos números juega cada método. 1.00 es igual que el azar.</div><p><b>Sorteo por sorteo</b></p>'
+   +tabla(['Sorteo','Salió','Cons.','Nuevo','Turno','N. turno'],H.slice().reverse().map(({r,c})=>[r.d.slice(8)+'/'+r.d.slice(5,7)+' '+sesName(r.s),r.p3.slice(1),...c.h.map(v=>v?'✅':'·')]));
+}catch(e){showErr(e,'comparar aciertos');}}
+document.querySelector('#nav button[data-t="tcmp"]').addEventListener('click',()=>{$('tcmp-out').textContent='Calculando…';setTimeout(cmRender,50);});
 </script></body></html>
