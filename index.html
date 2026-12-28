@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
 .yr td.pVi{outline:2px dashed #1e88e5;outline-offset:-2px}
 .yr td.pR.pVi{outline:2px solid #e53935;box-shadow:inset 0 0 0 4px #1e88e5}
 </style></head><body>
-<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 113 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
+<header><h1>Florida Pick Analyzer</h1><small>v1.0 · compilación 114 · funciona sin Internet</small><br><small id="hdr-data">Datos base hasta: 2026-10-22 Día</small></header>
 <div id="bingo" class="bingo hide"></div>
 <div id="alerta" class="alerta hide"></div>
 <div id="av-ctc" class="alerta hide"></div>
@@ -212,7 +212,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;b
   <div class="meth" id="bk-st"></div><div id="bk-list"></div>
   <button class="btn" id="bk-out">Guardar copia ahora (.json + .csv)</button><button class="btn s" id="bk-now">Hacer copia interna ahora</button><div class="msg" id="bk-msg"></div></div>
 </section>
-<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 113</div>
+<div class="meth" style="text-align:center;margin-top:18px">Florida Pick Analyzer v1.0 · compilación 114</div>
 </main>
 <script>
 function showErr(e,w){try{const m=(w?w+': ':'')+(e&&e.message?e.message:String(e));let b=document.getElementById('errbar');
@@ -2314,7 +2314,7 @@ document.querySelector('#nav button[data-t="ntop"]').addEventListener('click',nt
 $('nt-img').onclick=ntShareImg;$('nt-txt').onclick=ntShareTxt;
 ntRender();
 
-const APP_BUILD=(function(){try{const m=/compilación (\d+)/.exec(document.querySelector('h1 + small').textContent);return m?+m[1]:113;}catch(e){return 109;}})();var UPD_SHOWN=false;
+const APP_BUILD=(function(){try{const m=/compilación (\d+)/.exec(document.querySelector('h1 + small').textContent);return m?+m[1]:114;}catch(e){return 109;}})();var UPD_SHOWN=false;
 function chkUpd(){try{if(UPD_SHOWN||!navigator.onLine)return;
   fetch('index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/v1\.0 · compilación (\d+)/.exec(t);if(!m||+m[1]<=APP_BUILD||UPD_SHOWN)return;UPD_SHOWN=true;
     const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#5b36b3;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.35)';
@@ -2378,20 +2378,23 @@ for(const[id,s]of[['tdia','MID'],['tnoc','EVE']])document.querySelector('#nav bu
 const CM_INI='2026-12-27',CM_NOM=['Consecutivo','Nuevo top','Por turno','Nuevo por turno'];
 function cmCalc(i){const all=ROWS,r=all[i];try{
   ROWS=all.slice(0,i);const F=ROWS.filter(x=>x.s===r.s),t=r.p3.slice(1);
-  const L=[genList().top.map(x=>x.n),ntBuild(ROWS),turnoTop(F,r.d).map(x=>x.n),ntBuild(F)];
+  // cada lista se cuenta con su decena y su terminal
+  const dt=(L,g)=>{const S=new Set(L);for(let j=0;j<10;j++){S.add(p2(+g.d*10+j));S.add(p2(j*10+ +g.t));}return[...S];};
+  const gC=ntDigits(ROWS),gT=ntDigits(F);
+  const L=[finTextoJ(finGet(genList()),null,null,null,null,'top').split(', '),dt(ntBuild(ROWS),gC),dt(turnoTop(F,r.d).map(x=>x.n),gT),dt(ntBuild(F),gT)];
   return{p:r.p3,h:L.map(x=>x.includes(t)?1:0),z:L.map(x=>new Set(x).size)};
 }finally{ROWS=all;}}
 function cmRender(){const o=$('tcmp-out');try{
-  const C=load('fpa_cmpm',{}),H=[],S=CM_NOM.map(()=>({h:0,e:0}));let ch=false;
+  const C=load('fpa_cmpm2',{}),H=[],S=CM_NOM.map(()=>({h:0,e:0}));let ch=false;
   for(let i=101;i<ROWS.length;i++){const r=ROWS[i];if(r.d<CM_INI)continue;const k=slotKey(r);
     if(!C[k]||C[k].p!==r.p3){C[k]=cmCalc(i);ch=true;}
     const c=C[k];c.h.forEach((v,j)=>{S[j].h+=v;S[j].e+=c.z[j]/100;});H.push({r,c});}
-  if(ch)store('fpa_cmpm',C);
+  if(ch)store('fpa_cmpm2',C);
   if(!H.length){o.innerHTML='<div class="meth">Todavía no hay sorteos desde el 27/12. Actualiza los sorteos y vuelve aquí.</div>';return;}
   const tabla=(cab,filas)=>'<div style="overflow-x:auto"><table class="rg"><tr>'+cab.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+filas.map(f=>'<tr>'+f.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
   o.innerHTML='<p><b>Resumen: '+H.length+' sorteos</b></p>'
    +tabla(['Método','Aciertos','Al azar','Rinde'],S.map((x,j)=>[CM_NOM[j],x.h,x.e.toFixed(1),x.e?(x.h/x.e).toFixed(2):'-']))
-   +'<div class="meth">«Rinde» es aciertos divididos entre lo esperado al azar según cuántos números juega cada método. 1.00 es igual que el azar.</div><p><b>Sorteo por sorteo</b></p>'
+   +'<div class="meth">«Rinde» es aciertos divididos entre lo esperado al azar según cuántos números juega cada método, contando su decena y su terminal (y los corridos en el consecutivo). 1.00 es igual que el azar.</div><p><b>Sorteo por sorteo</b></p>'
    +tabla(['Sorteo','Salió','Cons.','Nuevo','Turno','N. turno'],H.slice().reverse().map(({r,c})=>[r.d.slice(8)+'/'+r.d.slice(5,7)+' '+sesName(r.s),r.p3.slice(1),...c.h.map(v=>v?'✅':'·')]));
 }catch(e){showErr(e,'comparar aciertos');}}
 document.querySelector('#nav button[data-t="tcmp"]').addEventListener('click',()=>{$('tcmp-out').textContent='Calculando…';setTimeout(cmRender,50);});
